@@ -1,0 +1,75 @@
+/*
+* Author: Tarun Balasubramaniam
+* Assignment Title: MoveVector
+* Assignment Description: MoveVector Design Notes
+* Due Date: 9/13/2026
+* Date Created: 9/10/2026
+* Date Last Modified: 9/13/2026
+*/
+
+18.1 Internal Representation
+Data members:
+  m_size: number of active elements (size_type)
+  m_capacity: size of allocated array (size_type)
+  m_data: pointer to allocated heap array (iterator)
+Class invariant:
+  size <= capacity.
+  If capacity == 0, data == nullptr
+  If capacity > 0, data points to array of length capacity
+
+18.2 Object Lifetime
+Storage allocation and object construction happen with new value_type[capacity]
+Active elements live in [0, size)
+Extra allocated space lives in indices [size, capacity)
+Calling delete[] data destroys all elements in the buffer and frees memory
+
+18.3 Rule of Five
+Destructor (~MoveVector): frees memory using delete[] data
+Copy constructor: allocates a new array and copies all elements from source
+Copy assignment: allocates new buffer, copies source elements, deletes old array
+Move constructor: steals source pointer, size, and capacity, then sets source pointer to nullptr
+Move assignment: deletes current memory, steals source pointer/size/capacity, sets source to nullptr
+
+18.4 Reallocation
+Sequence for reallocation in reserve/growCapacity:
+1. Allocate new array: iterator newData = new value_type[newCapacity]
+2. Move old elements into new array using std::move
+3. Delete old array: delete[] data
+4. Set data = newData and update capacity
+
+18.5 Perfect Forwarding
+emplace_back uses Args&& and std::forward to build elements inside 
+the vector:
+
+template <typename... Args>
+void emplace_back(Args&&... args) {
+    growCapacity();
+    m_data[m_size] = value_type(std::forward<Args>(args)...);
+    m_size++;
+}
+
+Args&& lets emplace_back accept any type of input, whether it is a temporary 
+  value or a variable that already exists.
+std::forward keeps the input in its original form when passing it to the 
+  item's constructor making sure no extra copies are made.
+
+
+18.6 Complexity
+
+Operation               Worst-Case Time    Average Time
+operator[]              O(1)               O(1)
+at                      O(1)               O(1)
+front                   O(1)               O(1)
+back                    O(1)               O(1)
+push_back               O(N)               O(1)
+emplace_back            O(N)               O(1)
+pop_back                O(1)               O(1)
+clear                   O(1)               O(1)
+reserve                 O(N)               O(N)
+resize                  O(N)               O(N)
+shrink_to_fit           O(N)               O(N)
+Copy construction       O(N)               O(N)
+Move construction       O(1)               O(1)
+Copy assignment         O(N)               O(N)
+Move assignment         O(1)               O(1)
+swap                    O(1)               O(1)

@@ -1,0 +1,176 @@
+/*
+* Author: Tarun Balasubramaniam
+* Assignment Title: MoveVector
+* Assignment Description: Driver Test Plan
+* Due Date: 9/13/2026
+* Date Created: 9/10/2026
+* Date Last Modified: 9/13/2026
+*/
+
+1. Default construction
+Purpose: Check default constructor
+Operations: MoveVector<int> v;
+Expected Result: size == 0, capacity == 0, empty() == true
+Observed Result: PASS
+
+2. Construction with zero elements
+Purpose: Check construction with count 0
+Operations: MoveVector<int> v(0);
+Expected Result: size == 0, empty() == true
+Observed Result: PASS
+
+3. Construction with multiple elements
+Purpose: Check fill constructor
+Operations: MoveVector<int> v(5, 42);
+Expected Result: size == 5, all elements equal 42
+Observed Result: PASS
+
+4. Initializer-list construction
+Purpose: Check initializer list constructor
+Operations: MoveVector<int> v{10, 20, 30};
+Expected Result: size == 3, v[0]==10, v[1]==20, v[2]==30
+Observed Result: PASS
+
+5. Copying an empty vector
+Purpose: Copy an empty vector
+Operations: MoveVector<int> v1; MoveVector<int> v2(v1);
+Expected Result: v2.size() == 0, v2.empty() == true
+Observed Result: PASS
+
+6. Copying a nonempty vector
+Purpose: Deep copy test
+Operations: MoveVector<int> v1{1, 2}; MoveVector<int> v2(v1); v1[0] = 99;
+Expected Result: v2[0] remains 1
+Observed Result: PASS
+
+7. Copy assignment over an existing vector
+Purpose: Check operator= with existing contents
+Operations: MoveVector<int> v1{1}; MoveVector<int> v2{10, 20}; v2 = v1;
+Expected Result: v2.size() == 1, v2[0] == 1
+Observed Result: PASS
+
+8. Self-copy-assignment
+Purpose: Check self copy assignment
+Operations: MoveVector<int> v{1, 2}; v = v;
+Expected Result: v.size() == 2, v[0] == 1, v[1] == 2
+Observed Result: PASS
+
+9. Move construction
+Purpose: Move construct from source
+Operations: MoveVector<int> v1{1, 2}; MoveVector<int> v2(std::move(v1));
+Expected Result: v2 has size 2; v1 has size 0 and data == nullptr
+Observed Result: PASS
+
+10. Move assignment
+Purpose: Move assign from source
+Operations: MoveVector<int> v1{1, 2}; MoveVector<int> v2{3}; v2 = std::move(v1);
+Expected Result: v2 has size 2; v1 has size 0 and data == nullptr
+Observed Result: PASS
+
+11. Self-move-assignment
+Purpose: Check self move assignment
+Operations: MoveVector<int> v{1, 2}; v = std::move(v);
+Expected Result: v.size() == 2, elements unchanged
+Observed Result: PASS
+
+12. Repeated capacity growth
+Purpose: Check auto-reallocation
+Operations: Push 100 integers into empty vector
+Expected Result: size == 100, capacity >= 100
+Observed Result: PASS
+
+13. reserve without growth
+Purpose: Reserve smaller or equal capacity
+Operations: v.reserve(10); v.reserve(5);
+Expected Result: capacity stays 10
+Observed Result: PASS
+
+14. reserve with growth
+Purpose: Reserve larger capacity
+Operations: MoveVector<int> v{1}; v.reserve(20);
+Expected Result: capacity >= 20, v[0] == 1
+Observed Result: PASS
+
+15. shrink_to_fit
+Purpose: Reduce capacity to size
+Operations: v.reserve(50); v.push_back(1); v.shrink_to_fit();
+Expected Result: capacity == 1, size == 1
+Observed Result: PASS
+
+16. clear
+Purpose: Reset size to zero
+Operations: MoveVector<int> v{1, 2}; v.clear();
+Expected Result: size == 0, capacity unchanged
+Observed Result: PASS
+
+17. Reuse after clear
+Purpose: Push elements after clear
+Operations: v.clear(); v.push_back(5);
+Expected Result: size == 1, v[0] == 5
+Observed Result: PASS
+
+18. Reuse of an object after it has been moved from
+Purpose: Push elements into moved-from vector
+Operations: MoveVector<int> v2(std::move(v1)); v1.push_back(10);
+Expected Result: v1.size() == 1, v1[0] == 10
+Observed Result: PASS
+
+19. push_back with an lvalue
+Purpose: Copy lvalue into vector
+Operations: int x = 5; v.push_back(x);
+Expected Result: v[0] == 5.
+Observed Result: PASS
+
+20. push_back with an rvalue
+Purpose: Move rvalue into vector
+Operations: std::string s = "a"; v.push_back(std::move(s));
+Expected Result: v[0] == "a".
+Observed Result: PASS
+
+21. emplace_back
+Purpose: Construct element in place
+Operations: v.emplace_back(1, 2);
+Expected Result: element constructed with args (1, 2)
+Observed Result: PASS
+
+22. push_back(vector[0]) when reallocation is required
+Purpose: Self-referential push_back during growth
+Operations: v.push_back(v[0]); when size == capacity
+Expected Result: element copied correctly to new array
+Observed Result: PASS
+
+23. Increasing and decreasing the size with resize
+Purpose: Test resize up and down
+Operations: v.resize(5); v.resize(2);
+Expected Result: size becomes 5, then size becomes 2
+Observed Result: PASS
+
+24. Operation with a move-only type
+Purpose: Test with std::unique_ptr
+Operations: MoveVector<std::unique_ptr<int>> v; push rvalue ptr
+Expected Result: works without compile errors
+Observed Result: PASS
+
+25. Operation with a non-default-constructible type
+Purpose: Test with type lacking default constructor
+Operations: MoveVector<NoDefault> v; v.push_back(NoDefault(5));
+Expected Result: works correctly
+Observed Result: PASS
+
+26. Correct destruction of all live objects
+Purpose: Check for object leaks
+Operations: Track lifetime with static counter inside test struct
+Expected Result: counter returns to 0 when vector is destroyed
+Observed Result: PASS
+
+27. Bounds checking with at
+Purpose: Test exception throwing on bad index
+Operations: v.at(999);
+Expected Result: throws std::out_of_range
+Observed Result: PASS
+
+28. Range-based iteration
+Purpose: Test begin() and end() with for-range loop
+Operations: for (auto x : v) sum += x;
+Expected Result: loops over all elements in order
+Observed Result: PASS
