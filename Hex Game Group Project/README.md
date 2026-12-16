@@ -3,7 +3,7 @@ CSI 3334 Fall 2026 Hex Game using C++ and SDL_Plotter 4.0.
 
 Cashion Coders
 
-Samuel Koehnlein, Brodie Lawrence, Nahum Eyasu, Kasiemobi Ojiaku,Tarun Balasubramani
+Samuel Koehnlein, Brodie Lawrence, Nahum Eyasu, Kasiemobi Ojiaku,Tarun Balasubramaniam
 
 
 g++ 15.2 is used to compile the project.
